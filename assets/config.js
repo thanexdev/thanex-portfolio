@@ -3,6 +3,7 @@
 window.SITE = {
   name: "Thanex Dev",
   brand: "thanexdev",
+  theme: "dark", // page colors: dark | light | mist | black (preview with ?theme=light)
 
   contact: {
     email: "thanexdev@proton.me", // TODO: your email
@@ -39,10 +40,16 @@ window.SITE = {
   services: {
     title: "Services and prices",
     items: [
-      { name: "Small fix or feature", price: "from $10", robux: "from 2,500 R$", points: ["One bug or one contained feature", "Works with your existing code", "Short notes on what changed"] },
-      { name: "Full system", price: "from $40", robux: "from 10,500 R$", points: ["Inventory, shop, quests and the like", "Server-authoritative and typed Luau", "Setup guide included"] },
-      { name: "Game backend", price: "On request", robux: "Robux on request", points: ["Data, matchmaking and monetization", "Session locking and receipt handling", "Planned in milestones"] },
+      { name: "Small fix or feature", price: { usd: "from $10", eur: "from €10" }, robux: "from 2,500 R$", points: ["One bug or one contained feature", "Works with your existing code", "Short notes on what changed"] },
+      { name: "Full system", price: { usd: "from $40", eur: "from €40" }, robux: "from 10,500 R$", points: ["Inventory, shop, quests and the like", "Server-authoritative and typed Luau", "Setup guide included"] },
+      { name: "Game backend", price: { usd: "from $100", eur: "from €100" }, robux: "from 26,500 R$", points: ["Data, matchmaking and monetization", "Session locking and receipt handling", "Planned in milestones"] },
     ],
+  },
+
+  payments: {
+    lead: "Pay with",
+    methods: ["PayPal", "Bank transfer (SEPA)", "Robux"],
+    note: "Payment fees and Roblox's 30% marketplace fee are paid by the buyer.",
   },
 
   process: {
@@ -70,7 +77,7 @@ window.SITE = {
     updated: "2026-12-13",
     sections: [
       { h: "Scope", p: ["Each commission covers the features agreed in writing on Discord before work starts."] },
-      { h: "Payment", p: ["50% is due upfront, before work starts. The remaining 50% is due when the work is finished.", "Payment methods, including Robux, are agreed on Discord."] },
+      { h: "Payment", p: ["50% is due upfront, before work starts. The remaining 50% is due when the work is finished.", "Payment methods are PayPal, bank transfer (SEPA) or Robux.", "Robux is paid through a game pass or group payout. The buyer adds Roblox's fee so that the agreed amount arrives.", "PayPal and bank fees are paid by the buyer."] },
       { h: "Delivery", p: ["Script files are handed over only after full payment. Until then you see progress through screenshots."] },
       { h: "Fixes and new features", p: ["Minor fixes to the agreed features are included.", "New features or changes to the agreed scope need a new quote."] },
       { h: "Usage rights", p: ["After full payment you may use and modify the delivered code in your own Roblox games.", "You may not resell or redistribute it as a standalone product."] },

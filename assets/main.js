@@ -76,15 +76,18 @@
     return out + esc(src.slice(last));
   }
 
-  // Hero, services, steps
+  // Hero, services, payments, steps
   $("chips").append(...S.hero.chips.map((c) => el("li", null, c)));
-  S.services.items.forEach((s) => {
+  const prices = S.services.items.map((s) => {
     const card = el("article", "card");
     const price = el("p", "price");
-    price.append(el("strong", null, s.price), el("span", null, s.robux));
+    const amount = el("strong");
+    price.append(amount, el("span", null, s.robux));
     card.append(el("h3", null, s.name), price, list("points", s.points));
     $("services-grid").append(card);
+    return [amount, s.price];
   });
+  $("payment-methods").append(...S.payments.methods.map((m) => el("li", null, m)));
   S.process.steps.forEach((s) => {
     const li = el("li");
     li.append(el("h3", null, s.title), el("p", null, s.text));
@@ -93,6 +96,22 @@
   $("handle").textContent = S.contact.discordHandle;
   $("email").textContent = S.contact.email;
   $("email").href = "mailto:" + S.contact.email;
+
+  // Currency switch: the saved choice, else EUR for a euro-area browser region.
+  const EURO = words("AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK");
+  const currencyButtons = document.querySelectorAll("[data-currency]");
+  const setCurrency = (currency) => {
+    prices.forEach(([node, price]) => { node.textContent = price[currency]; });
+    currencyButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.currency === currency)));
+  };
+  currencyButtons.forEach((b) => b.addEventListener("click", () => {
+    setCurrency(b.dataset.currency);
+    try { localStorage.setItem("currency", b.dataset.currency); } catch {} // storage blocked: keep for this visit
+  }));
+  let saved;
+  try { saved = localStorage.getItem("currency"); } catch {}
+  const region = /-([a-z]{2})\b/i.exec(navigator.language)?.[1].toUpperCase();
+  setCurrency(saved === "usd" || saved === "eur" ? saved : EURO.has(region) ? "eur" : "usd");
 
   // Code showcases
   const UI = S.editor;
