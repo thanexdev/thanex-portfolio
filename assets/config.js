@@ -25,7 +25,8 @@ window.SITE = {
     code: "See the code",
   },
 
-  code: { title: "Code" },
+  // visible: how many code examples show before the "more" button; {n} = number of hidden ones
+  code: { title: "Code", visible: 3, more: "Show {n} more examples", less: "Show fewer examples" },
 
   editor: {
     copy: "Copy code",

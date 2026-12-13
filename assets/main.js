@@ -212,13 +212,31 @@
     return win;
   }
 
-  (window.SAMPLES || []).forEach((sample) => {
+  // The first S.code.visible rows show; the rest stay in the list (keeps left/right alternation) but hidden until "more".
+  const extra = [];
+  (window.SAMPLES || []).forEach((sample, i) => {
     const row = el("article", "sample");
     const text = el("div", "explain");
     text.append(el("h3", null, sample.title), el("p", "tagline", sample.tagline), list("points", sample.points));
     row.append(text, editor(sample));
+    if (i >= S.code.visible) { row.hidden = true; extra.push(row); }
     $("samples").append(row);
   });
+  if (extra.length) {
+    const more = el("button", "btn more-samples");
+    more.type = "button";
+    more.setAttribute("aria-expanded", "false");
+    const label = (open) => (open ? S.code.less : S.code.more.replace("{n}", extra.length));
+    more.textContent = label(false);
+    more.addEventListener("click", () => {
+      const open = more.getAttribute("aria-expanded") !== "true";
+      extra.forEach((r) => { r.hidden = !open; });
+      more.setAttribute("aria-expanded", String(open));
+      more.textContent = label(open);
+      if (!open) more.scrollIntoView({ block: "center" });
+    });
+    $("samples").after(more);
+  }
 
   // Rows are built after load, so re-apply a #code style link.
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();

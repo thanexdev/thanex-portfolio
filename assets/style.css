@@ -101,6 +101,8 @@ a { color: var(--text); text-underline-offset: 3px; }
 .sample { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 48px; align-items: start; }
 .sample:nth-child(even) { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 .sample:nth-child(even) .explain { order: 2; }
+.sample[hidden] { display: none; }
+.more-samples { display: block; margin: 56px auto 0; }
 .tagline { color: var(--muted); margin-bottom: 16px; }
 .points { padding-left: 20px; }
 .points li::marker { color: var(--muted); }
