@@ -87,6 +87,8 @@ a { color: var(--text); text-underline-offset: 3px; }
 .output li { padding-left: 2ch; text-indent: -2ch; overflow-wrap: anywhere; }
 .output li::before { content: "> "; color: var(--green); }
 .output.animate li { opacity: 0; transition: opacity .2s ease-out; transition-delay: calc(var(--i) * 150ms); }
+/* After every font shorthand: code shows "->" and "~=" as typed, not as ligatures. */
+.editor *, .editor .code pre, .editor .code code { font-variant-ligatures: none; }
 .output.shown li { opacity: 1; }
 
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

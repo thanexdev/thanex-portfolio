@@ -11,7 +11,7 @@ window.SITE = {
   },
 
   hero: {
-    role: "Roblox scripter - Luau, systems, backend",
+    role: "Roblox scripter for game systems and backends in Luau",
     chips: [
       "Luau (strict)",
       "React-lua (Roact)",
