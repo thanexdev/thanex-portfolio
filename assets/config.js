@@ -39,7 +39,7 @@ window.SITE = {
   services: {
     title: "Services and prices",
     items: [
-      { name: "Small fix or feature", price: "from $10", robux: "from 2,700 R$", points: ["One bug or one contained feature", "Works with your existing code", "Short notes on what changed"] },
+      { name: "Small fix or feature", price: "from $10", robux: "from 2,500 R$", points: ["One bug or one contained feature", "Works with your existing code", "Short notes on what changed"] },
       { name: "Full system", price: "from $40", robux: "from 10,500 R$", points: ["Inventory, shop, quests and the like", "Server-authoritative and typed Luau", "Setup guide included"] },
       { name: "Game backend", price: "On request", robux: "Robux on request", points: ["Data, matchmaking and monetization", "Session locking and receipt handling", "Planned in milestones"] },
     ],
