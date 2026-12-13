@@ -3,112 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thanex Dev · Roblox Icon Designer</title>
-<meta name="description" content="Custom icon sets for Roblox experiences.">
-<link rel="icon" href="assets/img/icons/GoldCoin.webp">
+<title>Thanex Dev · Roblox Scripter</title>
+<meta name="description" content="Roblox scripter for Luau systems and game backends. Commissions through Discord.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23BD93F9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/sheets.js"></script>
-<script src="assets/config.js"></script>
 </head>
 <body>
-<header class="nav">
-  <a class="wordmark" href="./" data-text="name"></a>
-  <nav class="nav-links">
-    <a href="#work">Work</a>
-    <a href="#pricing">Pricing</a>
-    <a href="tos/">ToS</a>
-  </nav>
-  <div class="cur" id="cur" role="group" aria-label="Currency">
-    <button type="button" data-cur="USD" aria-pressed="true">$ USD</button>
-    <button type="button" data-cur="EUR" aria-pressed="false">€ EUR</button>
-  </div>
-  <a class="btn btn-soft nav-cta" href="#booking">Book a slot</a>
-</header>
-
-<main>
-  <section class="hero wrap">
-    <div class="hero-copy">
-      <p class="eyebrow" data-text="hero.eyebrow"></p>
-      <h1 id="hero-headline"></h1>
-      <p class="lead" data-text="hero.sub"></p>
-      <div class="hero-actions">
-        <a class="btn btn-ink" href="#booking">Let's create</a>
-        <a class="btn btn-ghost" href="#work">Explore work</a>
-      </div>
-      <p class="hero-note" data-text="hero.note"></p>
+<main class="wrap">
+  <header class="hero">
+    <h1 data-text="name"></h1>
+    <p class="role" data-text="hero.role"></p>
+    <ul class="chips" id="chips"></ul>
+    <div class="actions">
+      <a class="btn btn-primary" data-href="discord" data-text="hero.hire" target="_blank" rel="noopener"></a>
+      <a class="btn" href="#code" data-text="hero.code"></a>
     </div>
-    <div class="artboard" id="artboard" aria-hidden="true"></div>
+  </header>
+
+  <section class="section" id="code">
+    <h2 data-text="code.title"></h2>
+    <div class="samples" id="samples"></div>
   </section>
 
-  <section class="section wrap" id="work">
-    <div class="section-head">
-      <h2><span class="num">01 /</span> Selected work</h2>
-    </div>
-    <div class="sheet-tabs" id="sheet-tabs" role="tablist" aria-label="Icon sheets"></div>
-    <button class="sheet-stage" id="sheet-stage" type="button" aria-label="Open the sheet full screen"></button>
-  </section>
-  <dialog class="lightbox" id="lightbox" aria-label="Icon sheet">
-    <img id="lightbox-img" alt="">
-  </dialog>
-
-  <section class="section wrap" id="pricing">
-    <div class="section-head">
-      <h2><span class="num">02 /</span> Commissions</h2>
-    </div>
-    <div class="price-grid" id="price-grid"></div>
+  <section class="section">
+    <h2 data-text="services.title"></h2>
+    <div class="cards" id="services-grid"></div>
   </section>
 
-  <section class="section wrap" id="booking">
-    <div class="section-head">
-      <h2><span class="num">03 /</span> Booking</h2>
-    </div>
-    <div class="booking">
-      <ol class="steps" id="steps"></ol>
-      <form class="order" id="order" novalidate>
-        <label class="field">
-          <span>Your name or studio</span>
-          <input id="f-name" type="text" autocomplete="name" placeholder="e.g. Blox Studio" required>
-        </label>
-        <label class="field">
-          <span>Package</span>
-          <select id="f-package"></select>
-        </label>
-        <div class="field">
-          <span id="qty-label">Number of sets</span>
-          <div class="stepper" role="group" aria-labelledby="qty-label">
-            <button type="button" id="qty-minus" aria-label="Fewer sets">−</button>
-            <output id="qty">1</output>
-            <button type="button" id="qty-plus" aria-label="More sets">+</button>
-          </div>
-        </div>
-        <div class="total">
-          <span>Estimated total</span>
-          <strong id="total-main"></strong>
-          <small id="total-meta"></small>
-        </div>
-        <label class="check">
-          <input id="f-tos" type="checkbox">
-          <span>I have read and accept the <a href="tos/">terms of service</a>.</span>
-        </label>
-        <p class="form-error" id="form-error" role="alert"></p>
-        <button class="btn btn-ink btn-block" type="submit">Continue on Discord</button>
-        <div class="summary" id="summary" hidden>
-          <p>Your order was copied. Paste it in Discord. If the copy failed, select the text below.</p>
-          <textarea id="summary-text" rows="6" readonly></textarea>
-        </div>
-      </form>
-    </div>
+  <section class="section">
+    <h2 data-text="process.title"></h2>
+    <ul class="steps" id="steps"></ul>
   </section>
 </main>
 
-<footer class="footer wrap">
-  <div>
-    <a class="wordmark" href="./" data-text="name"></a>
-    <p class="muted" data-text="role"></p>
-  </div>
-  <div class="footer-links" id="footer-links"></div>
+<footer class="footer wrap section">
+  <h2 data-text="footer.title"></h2>
+  <dl class="contact">
+    <dt data-text="footer.discord"></dt><dd id="handle"></dd>
+    <dt data-text="footer.email"></dt><dd><a id="email"></a></dd>
+  </dl>
+  <a class="btn btn-primary" data-href="discord" data-text="footer.button" target="_blank" rel="noopener"></a>
+  <p class="legal"><a href="tos/index.html" data-text="footer.tos"></a><span id="year"></span></p>
 </footer>
 
+<script src="assets/config.js"></script>
+<script src="assets/samples.js"></script>
 <script src="assets/main.js"></script>
 </body>
 </html>

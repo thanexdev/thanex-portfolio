@@ -1,9 +1,8 @@
-// Everything you need to edit lives in this file: texts, prices, links, projects, ToS.
-// Images go in assets/img/. Paths are relative to the site root.
+// Everything you need to edit lives in this file: texts, prices, links, ToS. Code samples: assets/samples.js.
 
 window.SITE = {
   name: "Thanex Dev",
-  role: "Roblox Icon Designer",
+  brand: "thanexdev",
 
   contact: {
     email: "thanexdev@proton.me", // TODO: your email
@@ -12,171 +11,70 @@ window.SITE = {
   },
 
   hero: {
-    eyebrow: "Roblox icon designer",
-    headline: ["Your game.", "Made to get noticed."],
-    sub: "Custom icon sets for Roblox experiences. One consistent style, delivered as transparent PNGs ready to drop into your game.",
-    note: "Item, currency and gamepass icons made for your game, not recycled from packs.",
-    // Icons arranged on the hero artboard. x / y in %, size in % of the board width.
-    art: [
-      {
-        src: "assets/img/icons/GoldCoin.webp",
-        x: 50,
-        y: 50,
-        size: 40,
-        rot: -6,
-        selected: true,
-        label: "GoldCoin.png",
-      },
-      { src: "assets/img/icons/GemCoin.webp", x: 20, y: 22, size: 24, rot: 8 },
-      {
-        src: "assets/img/icons/GreenLuck.webp",
-        x: 82,
-        y: 20,
-        size: 24,
-        rot: 10,
-      },
-      {
-        src: "assets/img/icons/PinkGift.webp",
-        x: 18,
-        y: 78,
-        size: 26,
-        rot: -8,
-      },
-      {
-        src: "assets/img/icons/EventDice.webp",
-        x: 82,
-        y: 80,
-        size: 24,
-        rot: 12,
-      },
-      {
-        src: "assets/img/icons/RadiantShard.webp",
-        x: 88,
-        y: 50,
-        size: 14,
-        rot: 18,
-      },
-      {
-        src: "assets/img/icons/RuneShard.webp",
-        x: 12,
-        y: 50,
-        size: 12,
-        rot: -14,
-      },
+    role: "Roblox scripter for game systems and backends in Luau",
+    chips: [
+      "Luau (strict)",
+      "React-lua (Roact)",
+      "DataStores & session locking",
+      "MemoryStore matchmaking",
+      "Networking & anti-exploit",
+      "Monetization (receipts, passes)",
+    ],
+    hire: "Hire me on Discord",
+    code: "See the code",
+  },
+
+  code: { title: "Code" },
+
+  editor: {
+    copy: "Copy code",
+    copied: "Copied",
+    failed: "Copy failed",
+    expand: "Expand code",
+    collapse: "Collapse code",
+    output: "Output",
+  },
+
+  // Placeholder prices and bullets: edit freely.
+  services: {
+    title: "Services and prices",
+    items: [
+      { name: "Small fix or feature", price: "from $10", robux: "from 2,700 R$", points: ["One bug or one contained feature", "Works with your existing code", "Short notes on what changed"] },
+      { name: "Full system", price: "from $40", robux: "from 10,500 R$", points: ["Inventory, shop, quests and the like", "Server-authoritative and typed Luau", "Setup guide included"] },
+      { name: "Game backend", price: "On request", robux: "Robux on request", points: ["Data, matchmaking and monetization", "Session locking and receipt handling", "Planned in milestones"] },
     ],
   },
 
-  // Selected work: one watermarked preview sheet per tab, written to assets/sheets.js by the script
-  // in "Thanex Portfolio Tools" (make_sheets.py). Never put clean originals into assets/img.
-  sheets: window.SHEETS || [],
-
-  // Prices: edit usd, eur and robux. The nav switch picks USD or EUR; Robux always shows. `featured: true` gets the dark button.
-  packages: [
-    {
-      id: "mini",
-      name: "Mini",
-      icons: 3,
-      usd: 15,
-      eur: 15,
-      robux: 4000,
-      tagline: "A first set to test the style.",
-      features: [
-        "3 icons in one style",
-        "Transparent PNG, 512 px",
-        "1 revision round",
-        "Delivery in 3–5 days",
-      ],
-    },
-    {
-      id: "standard",
-      name: "Standard",
-      icons: 6,
-      usd: 28,
-      eur: 28,
-      robux: 7500,
-      featured: true,
-      tagline: "Enough for a shop or a currency row.",
-      features: [
-        "6 matching icons",
-        "Transparent PNG, 512 px + 1024 px",
-        "2 revision rounds",
-        "Delivery in 5–7 days",
-      ],
-    },
-    {
-      id: "set",
-      name: "Set",
-      icons: 12,
-      usd: 50,
-      eur: 50,
-      robux: 13000,
-      tagline: "A full item set for your game.",
-      features: [
-        "12 matching icons",
-        "Transparent PNG, 512 px + 1024 px",
-        "2 revision rounds",
-        "Delivery in 7–10 days",
-      ],
-    },
-  ],
-
-  booking: {
+  process: {
+    title: "How we work",
     steps: [
-      {
-        title: "Pick a package",
-        text: "Choose how many icons you need and how many sets.",
-      },
-      {
-        title: "Confirm",
-        text: "Check the estimate and accept the terms of service.",
-      },
-      {
-        title: "Connect on Discord",
-        text: "Your order is copied. Paste it in Discord and we plan the set together.",
-      },
+      { title: "Brief on Discord", text: "Tell me what your game needs and how it should behave." },
+      { title: "Quote & 50% upfront", text: "You get a price and a scope. Work starts after the deposit." },
+      { title: "Progress screenshots", text: "I show you where things stand while I build." },
+      { title: "Delivery & fixes", text: "Files arrive after full payment. Minor fixes are included." },
     ],
-    maxQuantity: 10,
+  },
+
+  footer: {
+    title: "Work with me",
+    discord: "Discord",
+    email: "Email",
+    button: "Message me on Discord",
+    tos: "Terms of service",
   },
 
   // Terms of service, shown on /tos. Each section: heading + paragraphs.
   tos: {
-    updated: "2026-12-12",
+    title: "Terms of service",
+    updatedLabel: "Last updated",
+    updated: "2026-12-13",
     sections: [
-      {
-        h: "Payment",
-        p: [
-          "A 50% deposit is due before work starts. The remaining 50% is due before the final files are delivered.",
-          "Prices are listed in USD, EUR and Robux. Payment methods are agreed on Discord.",
-        ],
-      },
-      {
-        h: "Revisions",
-        p: [
-          "Each package includes the revision rounds listed on its card. A revision round is one list of changes sent at once.",
-          "Changes to the brief after work has started, or extra rounds, are priced separately.",
-        ],
-      },
-      {
-        h: "Delivery",
-        p: [
-          "Delivery times start after the deposit and a complete brief are received and are listed on each package.",
-          "Files are delivered as transparent PNG files through Discord or a download link.",
-        ],
-      },
-      {
-        h: "Usage rights",
-        p: [
-          "You may use the delivered icons in your Roblox games, including in-game shops, gamepasses, developer products, thumbnails and promotion for those games.",
-          "You may not resell, redistribute or share the files as standalone assets (for example as an icon pack, on asset stores or as UGC templates).",
-          "I may show the work in my portfolio unless we agree otherwise before the project starts.",
-        ],
-      },
-      {
-        h: "Cancellation",
-        p: [
-          "If you cancel after work has started, the deposit is not refunded. Finished icons up to that point are delivered.",
-        ],
-      },
+      { h: "Scope", p: ["Each commission covers the features agreed in writing on Discord before work starts."] },
+      { h: "Payment", p: ["50% is due upfront, before work starts. The remaining 50% is due when the work is finished.", "Payment methods, including Robux, are agreed on Discord."] },
+      { h: "Delivery", p: ["Script files are handed over only after full payment. Until then you see progress through screenshots."] },
+      { h: "Fixes and new features", p: ["Minor fixes to the agreed features are included.", "New features or changes to the agreed scope need a new quote."] },
+      { h: "Usage rights", p: ["After full payment you may use and modify the delivered code in your own Roblox games.", "You may not resell or redistribute it as a standalone product."] },
+      { h: "Cancellation", p: ["If you cancel after work has started, the deposit is not refunded."] },
     ],
   },
 };

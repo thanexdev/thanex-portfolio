@@ -1,4 +1,4 @@
-// Fills the pages from assets/config.js. No need to edit this file for content changes.
+// Fills the pages from assets/config.js and assets/samples.js. No need to edit for content changes.
 (() => {
   const S = window.SITE;
   const BASE = document.body.dataset.base || ""; // "../" on /tos/
@@ -9,41 +9,21 @@
     if (text != null) n.textContent = text;
     return n;
   };
-  const get = (path) => path.split(".").reduce((o, k) => (o ? o[k] : undefined), S);
-  const robux = (n) => n.toLocaleString("en-US") + " R$";
-
-  // Currency: saved choice, else EUR for euro-area browsers, else USD.
-  const EURO_REGIONS = ["AT", "BE", "HR", "CY", "EE", "FI", "FR", "DE", "GR", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PT", "SK", "SI", "ES"];
-  const EURO_LANGS = ["de", "fr", "it", "es", "nl", "fi", "el", "et", "lv", "lt", "sk", "sl", "hr", "mt"];
-  const detectCurrency = () => {
-    try { const saved = localStorage.getItem("currency"); if (saved === "USD" || saved === "EUR") return saved; } catch { /* storage blocked */ }
-    const [lang, region] = (navigator.language || "en-US").split("-");
-    return (region ? EURO_REGIONS.includes(region.toUpperCase()) : EURO_LANGS.includes(lang.toLowerCase())) ? "EUR" : "USD";
+  const list = (cls, items) => {
+    const ul = el("ul", cls);
+    items.forEach((t) => ul.append(el("li", null, t)));
+    return ul;
   };
-  let cur = detectCurrency();
-  const money = (p, n = 1) => (cur === "EUR" ? "€" + (p.eur * n).toLocaleString("en-US") : "$" + (p.usd * n).toLocaleString("en-US"));
+  const get = (path) => path.split(".").reduce((o, k) => (o ? o[k] : undefined), S);
 
   document.querySelectorAll("[data-text]").forEach((n) => { n.textContent = get(n.dataset.text) ?? ""; });
-
-  // Footer (both pages)
-  const links = $("footer-links");
-  if (links) {
-    const add = (text, href, ext) => {
-      const a = el("a", null, text);
-      a.href = href;
-      if (ext) { a.target = "_blank"; a.rel = "noopener"; }
-      links.append(a);
-    };
-    add("Discord: " + S.contact.discordHandle, S.contact.discordInvite, true);
-    add(S.contact.email, "mailto:" + S.contact.email);
-    add("Terms of service", BASE + "tos/");
-    add("© " + new Date().getFullYear() + " " + S.name, BASE || "./");
-  }
+  document.querySelectorAll("[data-href=discord]").forEach((a) => { a.href = S.contact.discordInvite; });
+  if ($("year")) $("year").textContent = "\u00a9 " + new Date().getFullYear() + " " + S.brand;
 
   // ToS page
   const tos = $("tos-body");
   if (tos) {
-    $("tos-updated").textContent = "Last updated " + S.tos.updated;
+    $("tos-updated").textContent = S.tos.updatedLabel + " " + S.tos.updated;
     S.tos.sections.forEach((s) => {
       const sec = el("section");
       sec.append(el("h2", null, s.h));
@@ -53,200 +33,153 @@
     return;
   }
 
-  // Hero
-  const h1 = $("hero-headline");
-  S.hero.headline.forEach((line) => h1.append(el("span", null, line)));
-  const board = $("artboard");
-  S.hero.art.forEach((a, i) => {
-    const box = el("div", "art" + (a.selected ? " selected" : ""));
-    box.style.cssText = `left:${a.x}%;top:${a.y}%;width:${a.size}%;--rot:${a.rot || 0}deg;--delay:${-i * 1.3}s`;
-    const img = el("img");
-    img.src = a.src;
-    img.alt = "";
-    box.append(img);
-    if (a.selected) {
-      const sel = el("span", "sel");
-      sel.innerHTML = "<i></i><i></i><i></i><i></i>";
-      if (a.label) sel.append(el("b", null, a.label));
-      box.append(sel);
+  // Luau syntax highlighter
+  const words = (s) => new Set(s.split(" "));
+  const KEYWORDS = words("local function end if then else elseif for in do while repeat until return break continue and or not nil true false export type typeof");
+  const BUILTINS = words("game workspace script task Enum Instance Vector3 CFrame Color3 UDim2 math string table os pcall xpcall error require setmetatable typeof print warn");
+  // Order matters: comments, long strings, quoted strings, interpolated strings, numbers, names.
+  const TOKEN = /(--(?:\[(=*)\[[\s\S]*?(?:\]\2\]|$)|[^\n]*))|(\[(=*)\[[\s\S]*?(?:\]\4\]|$)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?|`(?:\\[\s\S]|[^`\\])*`?)|(\b0[xX][\da-fA-F_]+|\b0[bB][01_]+|(?:\b\d[\d_]*(?:\.(?!\.)\d*)?|\.\d+)(?:[eE][+-]?\d+)?)|([A-Za-z_]\w*)/g;
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  function highlight(src) {
+    let out = "";
+    let last = 0;
+    let naming = false; // inside the name that follows `function`
+    for (const m of src.matchAll(TOKEN)) {
+      const [text, comment, , str, , num, name] = m;
+      const end = m.index + text.length;
+      let cls = comment ? "com" : str ? "str" : num ? "num" : "";
+      if (name) {
+        const before = src.slice(Math.max(0, m.index - 40), m.index).trimEnd();
+        const after = src.slice(end, end + 40).trimStart();
+        const field = before.endsWith(".") && !before.endsWith("..");
+        const method = before.endsWith(":") && !before.endsWith("::");
+        if (naming) {
+          if (!/^[.:]/.test(after)) { cls = "fn"; naming = false; }
+        } else if (method && /^[({"'`]/.test(after)) {
+          cls = "call";
+        } else if (!field && !method) {
+          // `type` and `export` are only keywords when a name follows; `typeof(x)` is a call.
+          const contextual = name === "type" || name === "export";
+          const isCall = name === "typeof" && after.startsWith("(");
+          if (KEYWORDS.has(name) && !isCall && (!contextual || /^\s+[A-Za-z_]/.test(src.slice(end, end + 40)))) {
+            cls = "kw";
+            if (name === "function") naming = /^\s+[A-Za-z_]/.test(src.slice(end, end + 40));
+          } else if (BUILTINS.has(name)) {
+            cls = "bi";
+          }
+        }
+      }
+      out += esc(src.slice(last, m.index)) + (cls ? `<span class="${cls}">${esc(text)}</span>` : esc(text));
+      last = end;
     }
-    board.append(box);
+    return out + esc(src.slice(last));
+  }
+
+  // Hero, services, steps
+  $("chips").append(...S.hero.chips.map((c) => el("li", null, c)));
+  S.services.items.forEach((s) => {
+    const card = el("article", "card");
+    const price = el("p", "price");
+    price.append(el("strong", null, s.price), el("span", null, s.robux));
+    card.append(el("h3", null, s.name), price, list("points", s.points));
+    $("services-grid").append(card);
   });
-
-  // Work: tabs with a sliding pill over one watermarked sheet. The sheet file is cut into cells (CSS
-  // background) that pop in one after another when a tab is chosen; a click opens the whole sheet.
-  const tabs = $("sheet-tabs");
-  const stage = $("sheet-stage");
-  const lightbox = $("lightbox");
-  const lightboxImg = $("lightbox-img");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? 0 : ms));
-  const noSave = (n) => {
-    n.draggable = false;
-    n.addEventListener("contextmenu", (e) => e.preventDefault());
-    n.addEventListener("dragstart", (e) => e.preventDefault());
-  };
-  noSave(stage);
-  noSave(lightboxImg);
-
-  const pill = el("span", "tab-pill");
-  tabs.append(pill);
-  const tabBtns = [];
-  const movePill = (b) => {
-    pill.style.width = b.offsetWidth + "px";
-    pill.style.transform = "translateX(" + b.offsetLeft + "px)";
-  };
-
-  let current = -1;
-  let token = 0;
-  async function showSheet(i) {
-    if (i === current) return;
-    const my = ++token;
-    const first = current < 0;
-    current = i;
-    const s = S.sheets[i];
-    tabBtns.forEach((b, j) => b.setAttribute("aria-selected", String(j === i)));
-    movePill(tabBtns[i]);
-    lightboxImg.src = s.src;
-    lightboxImg.alt = s.title + " icon sheet";
-    stage.setAttribute("aria-label", "Open the " + s.title + " sheet full screen");
-    if (!first) { stage.classList.add("leaving"); await wait(160); if (my !== token) return; }
-    // Load the sheet before the cells appear, so they pop in without flicker.
-    stage.classList.add("loading");
-    const img = new Image();
-    img.src = s.src;
-    try { await img.decode(); } catch { /* shown anyway */ }
-    if (my !== token) return;
-    stage.classList.remove("loading", "leaving");
-    stage.style.aspectRatio = s.w + " / " + s.h;
-    stage.textContent = "";
-    for (let n = 0; n < s.count; n++) {
-      const x = (n % s.cols) * s.cw;
-      const y = Math.floor(n / s.cols) * s.ch;
-      const c = el("i", "cell");
-      c.style.cssText =
-        `left:${(x / s.w) * 100}%;top:${(y / s.h) * 100}%;width:${(s.cw / s.w) * 100}%;height:${(s.ch / s.h) * 100}%;` +
-        `background-image:url(${s.src});background-size:${(s.w / s.cw) * 100}% ${(s.h / s.ch) * 100}%;` +
-        `background-position:${(x / (s.w - s.cw)) * 100}% ${(y / (s.h - s.ch)) * 100}%;--i:${n}`;
-      stage.append(c);
-    }
-  }
-  if (S.sheets.length) {
-    S.sheets.forEach((s, i) => {
-      const b = el("button", "tab");
-      b.type = "button";
-      b.setAttribute("role", "tab");
-      b.append(el("span", null, s.title));
-      b.addEventListener("click", () => showSheet(i));
-      tabs.append(b);
-      tabBtns.push(b);
-    });
-    stage.addEventListener("click", () => lightbox.showModal());
-    lightbox.addEventListener("click", () => lightbox.close());
-    showSheet(0);
-    requestAnimationFrame(() => tabs.classList.add("tabs-ready"));
-    const place = () => movePill(tabBtns[current]);
-    window.addEventListener("resize", place);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
-  }
-
-  // Pricing
-  const pg = $("price-grid");
-  const select = $("f-package");
-  function renderPrices() {
-    const keep = select.value;
-    pg.textContent = "";
-    select.textContent = "";
-    S.packages.forEach((p) => {
-      const card = el("article", "price-card");
-      card.append(el("h3", null, p.name), el("p", "tagline", p.tagline), el("p", "price-count", p.icons + " icons"));
-      const price = el("div", "price");
-      price.append(el("strong", null, money(p)), el("span", null, robux(p.robux)));
-      const ul = el("ul", "features");
-      p.features.forEach((f) => ul.append(el("li", null, f)));
-      const btn = el("a", "btn " + (p.featured ? "btn-ink" : "btn-line"), "Choose " + p.name);
-      btn.href = "#booking";
-      btn.addEventListener("click", () => { select.value = p.id; update(); });
-      card.append(price, ul, btn);
-      pg.append(card);
-
-      const opt = el("option", null, `${p.name} · ${p.icons} icons · ${money(p)}`);
-      opt.value = p.id;
-      select.append(opt);
-    });
-    const featured = S.packages.find((p) => p.featured);
-    select.value = S.packages.some((p) => p.id === keep) ? keep : (featured ? featured.id : S.packages[0].id);
-  }
-  renderPrices();
-
-  // Currency switch in the nav
-  const curBtns = document.querySelectorAll("#cur button");
-  const markCurrency = () => curBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cur === cur)));
-  curBtns.forEach((b) => b.addEventListener("click", () => {
-    cur = b.dataset.cur;
-    try { localStorage.setItem("currency", cur); } catch { /* storage blocked */ }
-    markCurrency();
-    renderPrices();
-    update();
-  }));
-  markCurrency();
-
-  // Booking
-  const steps = $("steps");
-  S.booking.steps.forEach((s) => {
+  S.process.steps.forEach((s) => {
     const li = el("li");
-    const body = el("div");
-    body.append(el("h3", null, s.title), el("p", null, s.text));
-    li.append(body);
-    steps.append(li);
+    li.append(el("h3", null, s.title), el("p", null, s.text));
+    $("steps").append(li);
   });
+  $("handle").textContent = S.contact.discordHandle;
+  $("email").textContent = S.contact.email;
+  $("email").href = "mailto:" + S.contact.email;
 
-  let qty = 1;
-  const max = S.booking.maxQuantity;
-  const pkg = () => S.packages.find((p) => p.id === select.value);
-  function update() {
-    const p = pkg();
-    $("qty").textContent = qty;
-    $("qty-minus").disabled = qty <= 1;
-    $("qty-plus").disabled = qty >= max;
-    $("total-main").textContent = money(p, qty);
-    $("total-meta").textContent = `${robux(p.robux * qty)} · ${p.icons * qty} icons`;
+  // Code showcases
+  const UI = S.editor;
+  const MAX_LINES = 28;
+  const animate = "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Watches the Output strip, not the whole editor, so the reveal is not over before it is on screen.
+  const reveal = animate && new IntersectionObserver((entries, obs) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("shown");
+      obs.unobserve(e.target);
+    });
+  }, { threshold: 0.5 });
+
+  function editor(sample) {
+    const code = sample.code.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const count = code.split("\n").length;
+    const win = el("div", "editor");
+
+    const bar = el("div", "tabbar");
+    const copy = el("button", "btn btn-small", UI.copy);
+    copy.type = "button";
+    let timer;
+    copy.addEventListener("click", async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(code); } catch { ok = false; }
+      clearTimeout(timer);
+      copy.textContent = ok ? UI.copied : UI.failed;
+      copy.classList.toggle("copied", ok);
+      timer = setTimeout(() => {
+        copy.textContent = UI.copy;
+        copy.classList.remove("copied");
+      }, 1500);
+    });
+    bar.append(el("span", "tab", sample.file), copy);
+
+    const clip = el("div", "clip");
+    const view = el("div", "code");
+    view.id = "code-" + sample.id;
+    view.tabIndex = 0; // keyboard users can scroll long lines
+    view.setAttribute("role", "region");
+    view.setAttribute("aria-label", sample.file);
+    const gutter = el("pre", "gutter", Array.from({ length: count }, (_, i) => i + 1).join("\n"));
+    gutter.setAttribute("aria-hidden", "true");
+    const pre = el("pre", "source");
+    const codeEl = el("code");
+    codeEl.innerHTML = highlight(code);
+    pre.append(codeEl);
+    view.append(gutter, pre);
+    clip.append(view);
+    win.append(bar, clip);
+
+    if (count > MAX_LINES) {
+      clip.classList.add("collapsed");
+      const toggle = el("button", "btn btn-small expand", UI.expand);
+      toggle.type = "button";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-controls", view.id);
+      toggle.addEventListener("click", () => {
+        const open = !clip.classList.toggle("collapsed");
+        toggle.textContent = open ? UI.collapse : UI.expand;
+        toggle.setAttribute("aria-expanded", String(open));
+        if (!open) {
+          view.scrollTop = 0;
+          if (win.getBoundingClientRect().top < 0) win.scrollIntoView();
+        }
+      });
+      win.append(toggle);
+    }
+
+    const output = el("div", "output" + (animate ? " animate" : ""));
+    const lines = list("", sample.output);
+    [...lines.children].forEach((li, i) => li.style.setProperty("--i", i));
+    output.append(el("p", "output-title", UI.output), lines);
+    win.append(output);
+    if (animate) reveal.observe(output);
+    return win;
   }
-  $("qty-minus").addEventListener("click", () => { qty = Math.max(1, qty - 1); update(); });
-  $("qty-plus").addEventListener("click", () => { qty = Math.min(max, qty + 1); update(); });
-  select.addEventListener("change", update);
-  update();
 
-  const name = $("f-name");
-  const tosBox = $("f-tos");
-  const err = $("form-error");
-  name.addEventListener("input", () => { name.removeAttribute("aria-invalid"); err.textContent = ""; });
-  tosBox.addEventListener("change", () => { err.textContent = ""; });
-
-  $("order").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!name.value.trim()) {
-      name.setAttribute("aria-invalid", "true");
-      err.textContent = "Enter your name or studio so I know who the order is from.";
-      name.focus();
-      return;
-    }
-    if (!tosBox.checked) {
-      err.textContent = "Accept the terms of service to continue.";
-      tosBox.focus();
-      return;
-    }
-    const p = pkg();
-    const text = [
-      "Hi! I'd like to book a slot.",
-      "Name: " + name.value.trim(),
-      `Package: ${p.name} (${p.icons} icons) x ${qty}`,
-      `Estimated total: ${money(p, qty)} / ${robux(p.robux * qty)}`,
-      "I accept the terms of service.",
-    ].join("\n");
-    $("summary-text").value = text;
-    $("summary").hidden = false;
-    try { await navigator.clipboard.writeText(text); } catch { /* text stays visible to copy by hand */ }
-    window.open(S.contact.discordInvite, "_blank", "noopener");
+  (window.SAMPLES || []).forEach((sample) => {
+    const row = el("article", "sample");
+    const text = el("div", "explain");
+    text.append(el("h3", null, sample.title), el("p", "tagline", sample.tagline), list("points", sample.points));
+    row.append(text, editor(sample));
+    $("samples").append(row);
   });
+
+  // Rows are built after load, so re-apply a #code style link.
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 })();
