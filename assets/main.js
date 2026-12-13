@@ -98,7 +98,7 @@
   $("email").href = "mailto:" + S.contact.email;
 
   // Currency switch: the saved choice, else EUR for a euro-area browser region.
-  const EURO = words("AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK");
+  const EURO = words("AT BE BG CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK");
   const currencyButtons = document.querySelectorAll("[data-currency]");
   const setCurrency = (currency) => {
     prices.forEach(([node, price]) => { node.textContent = price[currency]; });

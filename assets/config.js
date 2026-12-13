@@ -49,7 +49,7 @@ window.SITE = {
   payments: {
     lead: "Pay with",
     methods: ["PayPal", "Bank transfer (SEPA)", "Robux"],
-    note: "Payment fees and Roblox's 30% marketplace fee are paid by the buyer.",
+    note: "PayPal and bank fees are paid by the buyer. Robux via game pass: the buyer adds Roblox's 30% fee.",
   },
 
   process: {
